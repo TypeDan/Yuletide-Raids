@@ -123,7 +123,8 @@ function Yule_SelectedChampionTarget(player)
     local selected=nil
     local count=0
     EGroup_ForEach(Player_GetAllEntities(player),function(group,index,entity)
-        if Entity_IsAlive(entity) and Misc_IsEntitySelected(entity) then
+        local squadSelected=Entity_IsPartOfSquad(entity) and Misc_IsSquadSelected(Entity_GetSquad(entity))
+        if Entity_IsAlive(entity) and (squadSelected or Misc_IsEntitySelected(entity)) then
             count=count+1; selected=Entity_GetID(entity)
         end
     end)

@@ -76,7 +76,10 @@ Yule_ClearChampions();assert(#YULE.champions==0 and next(active)==nil)
 YULE.wallets[2]=9
 Player_GetAllEntities=function(p) local out={};for _,e in pairs(entities) do if e.owner==p then table.insert(out,e) end end;return out end
 EGroup_ForEach=function(g,fn) for i,e in ipairs(g) do fn(g,i,e) end end
-Misc_IsEntitySelected=function(e) return e.selected end
+Entity_IsPartOfSquad=function(e) return true end
+Entity_GetSquad=function(e) return e end
+Misc_IsSquadSelected=function(s) return s.selected end
+Misc_IsEntitySelected=function(e) return false end
 Network_CallEvent=function(name,payload) sent={name,payload} end
 entities[8].selected=true
 Yule_ShopBuy('champion');assert(sent[1]=='Yule_PurchaseNetwork' and sent[2]=='champion:8')

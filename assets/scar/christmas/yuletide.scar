@@ -29,11 +29,32 @@ function Yule_LivePlayers()
     return players
 end
 
+local Yule_EventEnglish = {
+    [2001] = "The elves are raiding! Protect your villagers.",
+    [2002] = "Father Christmas is arriving! Look for presents scattered across the map.",
+    [2003] = "A present shared gold with the opener and their teammates!",
+    [2004] = "Enemy gift! Enemies share a gold pot; your team shares the deduction, scaled by the collector's age.",
+    [2005] = "A present revealed a gold deposit!",
+    [2006] = "A present revealed a stone deposit!",
+    [2007] = "This mischievous present found no living enemies to reward.",
+    [2008] = "Father Christmas arrives in 5 seconds!",
+}
+
+local function Yule_EventText(key)
+    local reference = YULE_LOC .. tostring(key)
+    local ok, label = pcall(Loc_GetString, reference)
+    if ok and type(label) == "string" and label ~= "" and label ~= reference
+        and not string.lower(label):match("no%s*mod%s*/%s*key") then
+        return label
+    end
+    return LOC(Yule_EventEnglish[key])
+end
+
 function Yule_Notify(key)
     print("Yuletide event " .. tostring(key) .. " at " .. tostring(YULE.time))
     -- Only the pre-arrival warning uses the native town-bell sound.
     local sound = key == 2008 and "taunt_007" or "sfx_ui_event_queue_med_priority_play"
-    UI_CreateEventCue(YULE_LOC .. tostring(key), Loc_Empty(), "medium_priority", "",
+    UI_CreateEventCue(Yule_EventText(key), Loc_Empty(), "medium_priority", "",
         sound, ECV_Title, 5)
 end
 
