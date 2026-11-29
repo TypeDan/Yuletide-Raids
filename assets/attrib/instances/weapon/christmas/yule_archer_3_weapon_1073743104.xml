@@ -3,9 +3,12 @@
   <uniqueid name="pbgid" value="1073743104" />
   <instance_reference name="parent_pbg" value="weapon\races\english\ranged\weapon_archer_3_eng" />
   <group name="weapon_bag">
+    <group name="range">
+      <float name="max" value="22.4" overrideParent="True" />
+    </group>
     <group name="damage">
-      <float name="min" value="11" overrideParent="True" />
-      <float name="max" value="11" overrideParent="True" />
+      <float name="min" value="8.8" overrideParent="True" />
+      <float name="max" value="8.8" overrideParent="True" />
     </group>
   </group>
 </instance>

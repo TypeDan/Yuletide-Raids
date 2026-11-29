@@ -1,5 +1,12 @@
 -- Lobby values are read by the synchronized SetupSettings delegate.
 function Yule_LobbyNumber(option, fallback, minimum, maximum)
+    local numeric = option
+    if type(option) == "table" then
+        numeric = option.integer_value or option.int_value or option.value
+    end
+    if type(numeric) == "number" then
+        return math.max(minimum, math.min(maximum, math.floor(numeric)))
+    end
     if type(option) ~= "table" or type(option.enum_items) ~= "table" then return fallback end
     for key, value in pairs(option.enum_items) do
         if value == option.enum_value then
@@ -21,11 +28,12 @@ function Yule_SetupSettings(options)
     if YULE_CONFIG.minGiftsPerVisit > YULE_CONFIG.giftsPerVisit then
         YULE_CONFIG.minGiftsPerVisit, YULE_CONFIG.giftsPerVisit = YULE_CONFIG.giftsPerVisit, YULE_CONFIG.minGiftsPerVisit
     end
+    local outcomes = options.section_yuletide_outcomes or settings
     YULE_CONFIG.presentWeights = {
-        Yule_LobbyNumber(settings.team_gold_weight, 60, 0, 100),
-        Yule_LobbyNumber(settings.enemy_gold_weight, 20, 0, 100),
-        Yule_LobbyNumber(settings.gold_deposit_weight, 10, 0, 100),
-        Yule_LobbyNumber(settings.stone_deposit_weight, 10, 0, 100),
+        Yule_LobbyNumber(outcomes.team_gold_weight, 60, 0, 100),
+        Yule_LobbyNumber(outcomes.enemy_gold_weight, 20, 0, 100),
+        Yule_LobbyNumber(outcomes.gold_deposit_weight, 10, 0, 100),
+        Yule_LobbyNumber(outcomes.stone_deposit_weight, 10, 0, 100),
     }
     local common = Yule_LobbyNumber(starting.starting_tokens, 0, 0, 100)
     YULE_CONFIG.startingTokens = {}

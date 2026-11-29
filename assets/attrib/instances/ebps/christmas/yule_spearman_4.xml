@@ -4,7 +4,7 @@
   <instance_reference name="parent_pbg" value="ebps\races\english\units\unit_spearman_4_eng" />
   <list name="extensions">
     <template_reference name="exts" value="ebpextensions\entity_blueprint_ext" List.ItemID="803033353" List.ParentItemID="803033353">
-      <float name="animator_scale" value="85" overrideParent="True" />
+      <float name="animator_scale" value="255" overrideParent="True" />
     </template_reference>
     <template_reference name="exts" value="ebpextensions\action_tree_ext" List.ItemID="-1716161412" List.ParentItemID="-1716161412">
       <state_tree_node name="ActionTree_OpeningBranch" value="unit_entity" overrideParent="True" />

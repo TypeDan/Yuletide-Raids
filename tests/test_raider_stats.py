@@ -13,7 +13,7 @@ for kind,rows in expected.items():
  for age,(hp,attack,melee,ranged) in enumerate(rows,1):
   r=E.parse(base/f'ebps/christmas/yule_{kind}_{age}.xml').getroot()
   h=r.find('./list/template_reference[@value="ebpextensions\\health_ext"]')
-  assert math.isclose(float(h.find('float[@name="hitpoints"]').get('value')),hp*1.2)
+  assert math.isclose(float(h.find('float[@name="hitpoints"]').get('value')),hp*1.2*(0.85*0.8 if kind=="manatarms" else 1),abs_tol=0.005)
   assert h.find('enum[@name="allegiance_override"]').get('value')=='enemy_to_all'
   for name,value in [('Melee',melee),('Ranged',ranged)]:
    assert float(h.find(f'./enum_table/float[@name="{name}"]').get('value'))==value
@@ -21,7 +21,7 @@ for kind,rows in expected.items():
   primary=refs[0];assert primary.get('mod')=='7a91e5eaf5e04afb92278936ca4d8a0c'
   weapon=E.parse(base/(primary.get('value').replace('\\','/')+'.xml')).getroot()
   for bound in ['min','max']:
-   assert math.isclose(float(weapon.find(f'./group/group[@name="damage"]/float[@name="{bound}"]').get('value')),attack*1.1)
+   assert math.isclose(float(weapon.find(f'./group/group[@name="damage"]/float[@name="{bound}"]').get('value')),attack*1.1*0.8*(0.9 if kind=="manatarms" else 1),abs_tol=0.005)
   for ref in refs:
    if ref.get('mod'):
     wr=E.parse(base/(ref.get('value').replace('\\','/')+'.xml')).getroot()
@@ -31,3 +31,4 @@ for kind,rows in expected.items():
 main=(root/'assets/scar/christmas/yuletide.scar').read_text()
 assert 'Yule_UpgradeRaider' not in main and 'Entity_CompleteUpgrade' not in main
 print('PASS: all 12 age stat sets, neutral hostility, native Dark Age spear weapons, no future tier or runtime upgrade dependency.')
+

@@ -47,9 +47,10 @@ local warnings={};local arrivals={};local bells={}
 Sound_Play2D=function(sound)
     assert(sound=='taunt_007');table.insert(bells,YULE.time)
 end
+LOC=function(s) return s end; Loc_GetString=function() return '$37:2008 No Mod/Key' end
 Loc_Empty=function() return '' end;ECV_Title=3
 UI_CreateEventCue=function(title,description,template,icon,sound,visibility,lifetime)
-    assert(title==YULE_LOC..'2008' and sound=='taunt_007')
+    assert(title=='Father Christmas arrives in 5 seconds!' and sound=='taunt_007')
     assert(visibility==ECV_Title and lifetime==5)
     table.insert(warnings,YULE.time)
     table.insert(bells,YULE.time)
@@ -105,13 +106,21 @@ for key, expected in [('section_yuletide', 7), ('section_yuletide_wallets', 5), 
     options = section.findall('./DataProperty[@Name="m_options"]/DataObject')
     assert len(options) == expected
     for o in options:
-        items = o.findall('./DataProperty[@Name="m_enumItems"]/DataObject')
-        assert sum(i.find('./DataProperty[@Name="m_isDefaultValue"]').get('Value') == 'true' for i in items) == 1
-        assert all(i.get('OwnerId') == o.get('Id') for i in items)
+        assert o.get('Type') == 'WinCondition::IntegerOptionUIDescriptor'
+        for field in ('m_feName', 'm_feSummaryName', 'm_feDescriptionTooltip'):
+            ref = o.find(f'./DataProperty[@Name="{field}"]/DataObject')
+            for n in range(4):
+                assert ref.find(f'./DataProperty[@Name="m_modPart{n}"]').get('Value') == '0'
 print('PASS: lobby groups, eight-slot wallets, four bells, 60-second first visit, configurable 1-20 minute cadence/default 5, guaranteed tokens and weighted outcomes.')
 
 # Verify the lobby defaults agree with the runtime fallback distribution.
 for key, expected in [('visit_interval_minutes',5),('team_gold_weight',60),('enemy_gold_weight',20),('gold_deposit_weight',10),('stone_deposit_weight',10)]:
     option=next(o for o in objects if o.find(f'./DataProperty[@Name="m_key"][@Value="{key}"]') is not None)
-    default=next(i for i in option.findall('./DataProperty[@Name="m_enumItems"]/DataObject') if i.find('./DataProperty[@Name="m_isDefaultValue"]').get('Value')=='true')
-    assert default.find('./DataProperty[@Name="m_key"]').get('Value')==f'yule_value_{expected}'
+    assert int(option.find('./DataProperty[@Name="m_defaultValue"]').get('Value')) == expected
+
+lua.execute("""
+Yule_SetupSettings({section_yuletide={visit_interval_minutes=7, minimum_presents=4, maximum_presents=15},
+    section_yuletide_wallets={starting_tokens=8, starting_tokens_1=-1, starting_tokens_2=0}})
+assert(YULE_CONFIG.visitInterval==420 and YULE_CONFIG.minGiftsPerVisit==4 and YULE_CONFIG.giftsPerVisit==15)
+assert(YULE_CONFIG.startingTokens[1]==8 and YULE_CONFIG.startingTokens[2]==0)
+""")

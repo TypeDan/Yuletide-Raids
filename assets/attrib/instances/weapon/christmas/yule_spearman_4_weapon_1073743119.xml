@@ -4,8 +4,8 @@
   <instance_reference name="parent_pbg" value="weapon\races\common\melee\weapon_spearman_4_charge" />
   <group name="weapon_bag">
     <group name="damage">
-      <float name="min" value="17.71" overrideParent="True" />
-      <float name="max" value="17.71" overrideParent="True" />
+      <float name="min" value="14.168" overrideParent="True" />
+      <float name="max" value="14.168" overrideParent="True" />
     </group>
   </group>
 </instance>

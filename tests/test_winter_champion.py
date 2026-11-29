@@ -6,7 +6,7 @@ lua=LuaRuntime()
 for file in ('yuletide_shop.scar','yuletide_buffs.scar'):
     lua.execute((root/'assets/scar/christmas'/file).read_text())
 lua.execute('''
-MAT_Entity=1; MAT_Weapon=2; MUT_Multiplication=3
+MAT_Entity=1; MAT_Weapon=2; MUT_Multiplication=3; MUT_Addition=4
 AGS_BP_MILITARY='military';AGS_BP_BUILDING='building';AGS_BP_VILLAGER='villager'
 YULE={running=true,wallets={[2]=30,[7]=30},champions={}}
 players={{id=11},{id=22}}
@@ -30,7 +30,10 @@ Entity_GetPlayerOwner=function(e) assert(not e.world);return e.owner end
 Entity_GetWeaponHardpointCount=function(e) return e.hardpoints end
 active={};nextID=0;fail=false
 Modifier_Create=function(scope,name,usage,exclusive,value,target)
-    assert(usage==MUT_Multiplication and value==1.2 and not exclusive)
+    assert(not exclusive)
+    if usage==MUT_Addition then
+        assert(value==1 and (name=='armor_scalar_for_melee_damage' or name=='armor_scalar_for_ranged_damage'))
+    else assert(usage==MUT_Multiplication and value==1.2) end
     if scope==MAT_Weapon then assert(name=='damage_weapon_modifier' and (target=='hardpoint_01' or target=='hardpoint_02'))
     else assert(scope==MAT_Entity and target==nil) end
     return {name=name,target=target,value=value,scope=scope}
@@ -50,7 +53,7 @@ for _,target in ipairs({0,11,12,13,14,999}) do
 end
 for i=1,5 do assert(Yule_PurchaseNetwork(11,'champion:'..i)) end
 assert(YULE.wallets[2]==15 and Yule_ChampionCount(11)==5)
-local count=0;for _,mod in pairs(active) do count=count+1 end;assert(count==30)
+local count=0;for _,mod in pairs(active) do count=count+1 end;assert(count==40)
 assert(not Yule_PurchaseNetwork(11,'champion:6')) -- cap
 assert(not Yule_PurchaseNetwork(11,'champion:1')) -- no stacking
 assert(not Yule_PurchaseNetwork(22,'champion:1')) -- cannot target enemy

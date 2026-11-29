@@ -4,7 +4,7 @@
   <instance_reference name="parent_pbg" value="ebps\races\english\units\unit_manatarms_1_eng" />
   <list name="extensions">
     <template_reference name="exts" value="ebpextensions\entity_blueprint_ext" List.ItemID="-765163162" List.ParentItemID="-765163162">
-      <float name="animator_scale" value="85" overrideParent="True" />
+      <float name="animator_scale" value="255" overrideParent="True" />
     </template_reference>
     <template_reference name="exts" value="ebpextensions\action_tree_ext" List.ItemID="873184525" List.ParentItemID="873184525">
       <state_tree_node name="ActionTree_OpeningBranch" value="unit_entity" overrideParent="True" />
@@ -16,7 +16,7 @@
       <float name="personnel_pop" value="0" overrideParent="True" />
     </template_reference>
     <template_reference name="exts" value="ebpextensions\health_ext" List.ItemID="118682988" List.ParentItemID="118682988">
-      <float name="hitpoints" value="120" overrideParent="True" />
+      <float name="hitpoints" value="81.6" overrideParent="True" />
       <enum name="allegiance_override" value="enemy_to_all" overrideParent="True" />
       <enum_table name="armor_scaler_by_damage_type">
         <float name="Melee" value="2" overrideParent="True" />

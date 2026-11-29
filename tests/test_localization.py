@@ -31,11 +31,30 @@ for path in (root / 'assets').rglob('*'):
             if obj.get('Type') != 'util::ReflectLocString':
                 continue
             actual = tuple(int(obj.find(f'./DataProperty[@Name="m_modPart{i}"]').get('Value')) for i in range(4))
-            assert actual == parts, f'{path}: external descriptor text namespace {actual}'
             key = obj.find('./DataProperty[@Name="m_locStringKey"]').get('Value')
+            if actual == (0, 0, 0, 0):
+                native = {11078510, 2956, 2957, 999138, 11096699, 11119542, 11119538, 999188, *range(11159587, 11159595)}
+                assert int(key) in native, f'{path}: unknown base-game string {key}'
+                checked += 1
+                continue
+            assert actual == parts, f'{path}: external descriptor text namespace {actual}'
             assert strings.get(key), f'{path}: missing descriptor string {key}'
             checked += 1
 main = (root / 'assets/scar/christmas/yuletide.scar').read_text()
 assert f'YULE_LOC = "${identity.hex}:"' in main
-assert checked > 2000, 'Localization scan unexpectedly incomplete'
-print(f'PASS: {checked} text references resolve inside Yuletide with English strings; no other mod required.')
+# Numeric lobby controls have no separate label for each possible value.
+# Verify the required fields themselves so missing labels cannot hide in the total.
+lobby = E.parse(root / 'assets/scar/winconditions/ags_game_mode.rdo')
+controls = {}
+for control in lobby.iter('DataObject'):
+    if control.get('Type') == 'WinCondition::IntegerOptionUIDescriptor':
+        controls[control.find('./DataProperty[@Name="m_key"]').get('Value')] = control
+required = {'visit_interval_minutes', 'minimum_presents', 'maximum_presents',
+            *(f'starting_tokens_{slot}' for slot in range(1, 9))}
+assert required <= controls.keys(), f'Missing lobby controls: {required - controls.keys()}'
+for key, control in controls.items():
+    for field in ('m_feName', 'm_feSummaryName', 'm_feDescriptionTooltip'):
+        assert control.find(f'./DataProperty[@Name="{field}"]/DataObject[@Type="util::ReflectLocString"]') is not None, (key, field)
+for key in range(2001, 2009):
+    assert strings.get(str(key)), f'Missing Yuletide event string {key}' 
+print(f'PASS: {checked} text references validated against Yuletide English strings or known base-game keys.')

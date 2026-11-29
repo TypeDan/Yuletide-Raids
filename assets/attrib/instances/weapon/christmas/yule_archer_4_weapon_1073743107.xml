@@ -3,9 +3,12 @@
   <uniqueid name="pbgid" value="1073743107" />
   <instance_reference name="parent_pbg" value="weapon\races\english\ranged\weapon_longbowman_incendiary_4" />
   <group name="weapon_bag">
+    <group name="range">
+      <float name="max" value="22.4" overrideParent="True" />
+    </group>
     <group name="damage">
-      <float name="min" value="15.84" overrideParent="True" />
-      <float name="max" value="15.84" overrideParent="True" />
+      <float name="min" value="12.672" overrideParent="True" />
+      <float name="max" value="12.672" overrideParent="True" />
     </group>
   </group>
 </instance>

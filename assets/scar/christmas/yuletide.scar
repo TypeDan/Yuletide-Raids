@@ -32,8 +32,9 @@ end
 local Yule_EventEnglish = {
     [2001] = "The elves are raiding! Protect your villagers.",
     [2002] = "Father Christmas is arriving! Look for presents scattered across the map.",
-    [2003] = "A present shared gold with the opener and their teammates!",
-    [2004] = "Enemy gift! Enemies share a gold pot; your team shares the deduction, scaled by the collector's age.",
+    [2003] = "Your team found gold.",
+    [2004] = "Your enemy gifted you gold.",
+    [2198] = "Your team gifted gold to the enemy.",
     [2005] = "A present revealed a gold deposit!",
     [2006] = "A present revealed a stone deposit!",
     [2007] = "This mischievous present found no living enemies to reward.",
@@ -50,11 +51,18 @@ local function Yule_EventText(key)
     return LOC(Yule_EventEnglish[key])
 end
 
-function Yule_Notify(key)
+function Yule_Notify(key, opener)
     print("Yuletide event " .. tostring(key) .. " at " .. tostring(YULE.time))
     -- Only the pre-arrival warning uses the native town-bell sound.
     local sound = key == 2008 and "taunt_007" or "sfx_ui_event_queue_med_priority_play"
-    UI_CreateEventCue(Yule_EventText(key), Loc_Empty(), "medium_priority", "",
+    local title
+    if opener then
+        local name = Yule_PlayerName(opener.id)
+        if key == 2003 then title = name .. " found gold."
+        elseif key == 2004 then title = "Your enemy, " .. name .. ", gifted you gold."
+        elseif key == 2198 then title = name .. " (your team) gifted gold to the enemy." end
+    end
+    UI_CreateEventCue(title and LOC(title) or Yule_EventText(key), Loc_Empty(), "medium_priority", "",
         sound, ECV_Title, 5)
 end
 
@@ -176,7 +184,7 @@ function Yule_RollPresentOutcome()
 end
 
 -- Split one fixed pot deterministically, regardless of recipient count or age.
-function Yule_ShareGold(recipients, amount, deduct)
+function Yule_ShareGold(recipients, amount, deduct, message, opener)
     if #recipients == 0 then return end
     table.sort(recipients, function(a,b) return Yule_PlayerSlot(a.id)<Yule_PlayerSlot(b.id) end)
     local share = math.floor(amount/#recipients)
@@ -188,6 +196,9 @@ function Yule_ShareGold(recipients, amount, deduct)
             delta = -math.min(delta, math.max(0, Player_GetResource(player.id, RT_Gold)))
         end
         Player_AddResource(player.id, RT_Gold, delta)
+        if message and delta ~= 0 and player.id == Game_GetLocalPlayer() then
+            Yule_Notify(message, opener)
+        end
     end
 end
 
@@ -203,7 +214,7 @@ function Yule_CollectingTeam(opener, players)
 end
 
 function Yule_ShareTeamGold(opener, players, amount)
-    Yule_ShareGold(Yule_CollectingTeam(opener, players), amount, false)
+    Yule_ShareGold(Yule_CollectingTeam(opener, players), amount, false, 2003, opener)
 end
 
 -- Spawnable-position checks alone can overlap mobile units. Check squads too.
@@ -264,19 +275,19 @@ function Yule_Reward(opener, position, outcome, players)
             return
         end
         local amount = Yule_ExchangeAmount(opener.id)
-        Yule_ShareGold(enemies, amount, false)
-        Yule_ShareGold(Yule_CollectingTeam(opener, players), amount, true)
+        Yule_ShareGold(enemies, amount, false, 2004, opener)
+        Yule_ShareGold(Yule_CollectingTeam(opener, players), amount, true, 2198, opener)
     elseif outcome == 3 or outcome == 4 then
         if not Yule_SpawnSafeDeposit(position, outcome, players) then
             -- A crowded location must never trap the collector. Preserve a reward.
             Yule_ShareTeamGold(opener, players, Yule_ExchangeAmount(opener.id))
-            Yule_Notify(2003)
+            -- The gold distribution shows the recipient's notification.
             return
         end
     else
         error("Invalid Yuletide present outcome")
     end
-    Yule_Notify(2002 + outcome)
+    if outcome >= 3 then Yule_Notify(2002 + outcome) end
 end
 
 function Yule_FindOpener(present, players)

@@ -4,7 +4,7 @@
   <instance_reference name="parent_pbg" value="ebps\races\english\units\unit_archer_4_eng" />
   <list name="extensions">
     <template_reference name="exts" value="ebpextensions\entity_blueprint_ext" List.ItemID="-914024362" List.ParentItemID="-914024362">
-      <float name="animator_scale" value="85" overrideParent="True" />
+      <float name="animator_scale" value="255" overrideParent="True" />
     </template_reference>
     <template_reference name="exts" value="ebpextensions\action_tree_ext" List.ItemID="-1909184748" List.ParentItemID="-1909184748">
       <state_tree_node name="ActionTree_OpeningBranch" value="unit_entity" overrideParent="True" />

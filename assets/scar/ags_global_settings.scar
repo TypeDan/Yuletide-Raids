@@ -248,6 +248,7 @@ function AGS_GlobalSettings_SetupSettings(options)
 	
 	if options.section_outer_game_settings then
 		AGS_GlobalSettings_DefineGameSettings(options.section_outer_game_settings)
+		AGS_GlobalSettings_DefinePlayerSettings(options.section_outer_game_settings)
 	end
 	
 	if options.section_outer_match_settings then

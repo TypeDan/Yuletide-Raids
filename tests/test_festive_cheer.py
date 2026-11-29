@@ -26,18 +26,19 @@ Yule_CanReceiveVillagers=function() return false end
 now=10.25; World_GetGameTime=function() return now end
 blueprintQueries=0
 BP_GetEntityBlueprintsWithType=function(kind)
-    assert(kind=='villager', 'Must not include worker/trader/cart/fishing-boat types')
+    assert(kind=='villager' or kind=='trade_cart')
     blueprintQueries=blueprintQueries+1
+    if kind=="trade_cart" then return {{PropertyBagGroupID=303}} end
     return {{PropertyBagGroupID=202},{PropertyBagGroupID=101},{PropertyBagGroupID=101}}
 end
 nextID=0; active={}; removed={}; applicationOrder={}; attempts=0; failAfter=nil
 Modifier_Create=function(scope,name,usage,exclusive,value,bp)
     assert(scope==MAT_EntityType and usage==MUT_Multiplication and exclusive==false)
-    assert(bp.PropertyBagGroupID==101 or bp.PropertyBagGroupID==202)
+    assert(bp.PropertyBagGroupID==101 or bp.PropertyBagGroupID==202 or bp.PropertyBagGroupID==303)
     if name=='speed_maximum_modifier' then assert(value==1.3)
     else
         assert(name=='resource_entity_harvest_rate_food' or name=='resource_entity_harvest_rate_wood'
-            or name=='resource_entity_harvest_rate_gold' or name=='resource_entity_harvest_rate_stone')
+            or name=='resource_entity_harvest_rate_gold' or name=='resource_entity_harvest_rate_stone' or name:match('^resource_carry_capacity_') or name:match('^trade_cart_bonus_'))
         assert(value==1.5)
     end
     return {name=name,value=value,bp=bp.PropertyBagGroupID}
@@ -86,14 +87,16 @@ reset()
 assert(Yule_PurchaseNetwork(11,'cheer:0'))
 assert(YULE.wallets[5]==2 and YULE.wallets[1]==3)
 assert(Yule_CheerSecondsRemaining(11)==30 and Yule_CheerSecondsRemaining(22)==0)
-assert(YULE.cheers[5].expires==40.25 and blueprintQueries==1)
-assert(#applicationOrder==10 and applicationOrder[1]==101 and applicationOrder[6]==202)
+assert(YULE.cheers[5].expires==40.25 and blueprintQueries==2)
+assert(#applicationOrder==23 and applicationOrder[1]==101 and applicationOrder[10]==202 and applicationOrder[19]==303)
 for _,bp in ipairs({101,202}) do
     assert(effective(11,bp,'speed_maximum_modifier')==1.3)
     for _,resource in ipairs({'food','wood','gold','stone'}) do
         assert(effective(11,bp,'resource_entity_harvest_rate_'..resource)==1.5)
     end
 end
+assert(effective(11,101,'resource_carry_capacity_wood',10)==15)
+assert(effective(11,303,'speed_maximum_modifier')==1.3 and effective(11,303,'trade_cart_bonus_gold_modifier')==1.5)
 assert(effective(22,101,'speed_maximum_modifier')==1) -- another player
 assert(effective(11,999,'speed_maximum_modifier')==1) -- a non-villager
 assert(effective(11,101,'health_maximum_modifier')==1)
@@ -108,7 +111,7 @@ assert(effective(newVillager.owner,newVillager.blueprint,'speed_maximum_modifier
 local oldIDs=YULE.cheers[5].modifiers
 assert(Yule_PurchaseNetwork(11,'cheer:0') and YULE.wallets[5]==1)
 assert(Yule_CheerSecondsRemaining(11)==30 and YULE.cheers[5].expires==50.75)
-assert(blueprintQueries==1)
+assert(blueprintQueries==2)
 for _,id in ipairs(oldIDs) do assert(removed[id]) end
 assert(effective(11,101,'speed_maximum_modifier')==1.3)
 assert(effective(11,101,'resource_entity_harvest_rate_gold')==1.5)
@@ -143,7 +146,9 @@ for tier=1,4 do
     reset(); age=tier
     assert(Yule_PurchaseNetwork(11,'cheer:0'))
     assert(YULE.wallets[5]==2 and effective(11,101,'speed_maximum_modifier')==1.3)
-    assert(effective(22,101,'speed_maximum_modifier')==1)
+    assert(effective(11,101,'resource_carry_capacity_wood',10)==15)
+assert(effective(11,303,'speed_maximum_modifier')==1.3 and effective(11,303,'trade_cart_bonus_gold_modifier')==1.5)
+assert(effective(22,101,'speed_maximum_modifier')==1)
 end
 assert(not Yule_PurchaseNetwork(99,'cheer:0'))
 assert(not Yule_PurchaseNetwork(33,'cheer:0')) -- eliminated
@@ -173,7 +178,7 @@ assert(context.cheerStatus=='Active: 30s. Buy again to refresh.')
 now=now+12.2; Yule_RefreshShop(); assert(context.cheerStatus=='Active: 18s. Buy again to refresh.')
 Yule_RefreshShop(); assert(context.cheerStatus=='Active: 18s. Buy again to refresh.') -- pause
 localPlayer=22; Yule_RefreshShop(); assert(not context.enabled.cheer)
-assert(context.cheerStatus=='Lasts 30 seconds. Applies to your villagers.')
+assert(context.cheerStatus=='30 seconds for your villagers and trade carts.')
 localPlayer=11
 Yule_ShopSelectTab('supplies'); assert(context.buffsVisible=='Collapsed')
 
@@ -193,4 +198,4 @@ assert len([b for b in buttons if b.get('CommandParameter')=='buffs'])==1
 cheer=[b for b in buttons if b.get('CommandParameter')=='cheer']
 assert len(cheer)==1 and cheer[0].get('Content')=='Festive Cheer'
 assert xaml.find('.//'+ns+'UniformGrid').get('Columns')=='3'
-print('PASS: 30-second timed villager-only buff, correct 1.3/1.5 effects, one-token personal purchase in all ages, refresh without stacking, expiry/refund/defeat cleanup and Buffs-tab countdown.')
+print('PASS: 30-second timed villager and trade-cart buff, correct 1.3/1.5 effects, one-token personal purchase in all ages, refresh without stacking, expiry/refund/defeat cleanup and Buffs-tab countdown.')

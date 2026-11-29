@@ -5,10 +5,14 @@ function Yule_CheerBlueprints()
     if YULE.cheerBlueprints == nil then
         local blueprints={}
         local seen={}
-        -- Villagers only: worker also includes traders and other economic units.
-        for _,bp in pairs(BP_GetEntityBlueprintsWithType(AGS_BP_VILLAGER)) do
-            local id=bp.PropertyBagGroupID
-            if not seen[id] then seen[id]=true; table.insert(blueprints,bp) end
+        for _,kind in ipairs({AGS_BP_VILLAGER,"trade_cart"}) do
+            for _,bp in pairs(BP_GetEntityBlueprintsWithType(kind)) do
+                local id=bp.PropertyBagGroupID
+                if not seen[id] then
+                    seen[id]=true
+                    table.insert(blueprints,{PropertyBagGroupID=id,bp=bp,trader=kind=="trade_cart"})
+                end
+            end
         end
         table.sort(blueprints,function(a,b) return a.PropertyBagGroupID<b.PropertyBagGroupID end)
         YULE.cheerBlueprints=blueprints
@@ -50,9 +54,15 @@ function Yule_ApplyFestiveCheer(buyer)
         {"resource_entity_harvest_rate_gold",1.5},
         {"resource_entity_harvest_rate_stone",1.5},
     }
+    local tradeChanges={{"speed_maximum_modifier",1.3}}
+    for _,resource in ipairs({"food","wood","gold","stone"}) do
+        table.insert(changes,{"resource_carry_capacity_"..resource,1.5})
+        table.insert(tradeChanges,{"trade_cart_bonus_"..resource.."_modifier",1.5})
+    end
     local ok=pcall(function()
-        for _,bp in ipairs(blueprints) do
-            for _,change in ipairs(changes) do
+        for _,entry in ipairs(blueprints) do
+            local bp=entry.bp
+            for _,change in ipairs(entry.trader and tradeChanges or changes) do
                 local modifier=Modifier_Create(MAT_EntityType,change[1],MUT_Multiplication,false,change[2],bp)
                 -- Duration 0 keeps native expiry from racing our cleanup.
                 local id=Modifier_ApplyToPlayer(modifier,buyer.id,0)
@@ -149,8 +159,8 @@ function Yule_BlessUnit(player,id)
     local entity=Entity_FromID(id)
     local modifiers={}
     local ok=pcall(function()
-        local function apply(scope,name,target)
-            local mod=Modifier_Create(scope,name,MUT_Multiplication,false,1.2,target)
+        local function apply(scope,name,target,usage,value)
+            local mod=Modifier_Create(scope,name,usage or MUT_Multiplication,false,value or 1.2,target)
             local applied=Modifier_ApplyToEntity(mod,entity,0)
             if applied==nil then error("Winter Champion modifier failed") end
             table.insert(modifiers,applied)
@@ -158,6 +168,8 @@ function Yule_BlessUnit(player,id)
         apply(MAT_Entity,"speed_maximum_modifier",nil)
         apply(MAT_Entity,"armor_scalar_for_melee_damage",nil)
         apply(MAT_Entity,"armor_scalar_for_ranged_damage",nil)
+        apply(MAT_Entity,"armor_scalar_for_melee_damage",nil,MUT_Addition,1)
+        apply(MAT_Entity,"armor_scalar_for_ranged_damage",nil,MUT_Addition,1)
         apply(MAT_Entity,"armor_scalar_for_fire_damage",nil)
         -- Include alternate melee, ranged and torch weapons, not just hardpoint 1.
         for hardpoint=1,Entity_GetWeaponHardpointCount(entity) do

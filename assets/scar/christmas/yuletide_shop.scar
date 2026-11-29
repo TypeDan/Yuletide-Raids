@@ -32,7 +32,7 @@ end
 function Yule_PlayerName(player)
     local display = Player_GetDisplayName(player)
     local name = display and display.LocString
-    if name == nil or name == "" then return "Player "..Yule_PlayerSlot(player) end
+    if type(name) ~= "string" or name == "" or name:upper():match("^LOC") or name:match("^%$") then return "Player "..Yule_PlayerSlot(player) end
     return name
 end
 
@@ -159,7 +159,7 @@ function Yule_RefreshShop()
         raidsTabBackground=YULE_SHOP_UI.tab=="raids" and "#FF315569" or "#FF182C39",
         buffsTabBackground=YULE_SHOP_UI.tab=="buffs" and "#FF315569" or "#FF182C39",
         championStatus="Active: "..Yule_ChampionCount(player).." / 5. Select one of your military units.",
-        cheerStatus=cheerSeconds>0 and ("Active: "..cheerSeconds.."s. Buy again to refresh.") or "Lasts 30 seconds. Applies to your villagers.",
+        cheerStatus=cheerSeconds>0 and ("Active: "..cheerSeconds.."s. Buy again to refresh.") or "30 seconds for your villagers and trade carts.",
         resourceLabel="Resources - "..Yule_ExchangeAmount(player).." per purchase",
         villagersLabel="Villagers x "..Yule_VillagerCount(player),
         ageLabel="Age "..page,
@@ -240,8 +240,8 @@ function Yule_CreateShop()
     end
     xaml=xaml..[[<TextBlock Text="{Binding [raidStatus]}" Foreground="#FFB9C6BC" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0"/></StackPanel>
     <StackPanel Visibility="{Binding [buffsVisible]}">]]..Yule_ShopPurchaseButton("cheer","Festive Cheer",YULE_OFFERS.cheer.cost,false)..[[
-    <TextBlock Text="+30% villager movement speed" Foreground="#FFB9C6BC" FontSize="12" Margin="0,8,0,0"/>
-    <TextBlock Text="+50% resource gathering speed" Foreground="#FFB9C6BC" FontSize="12" Margin="0,3,0,0"/>
+    <TextBlock Text="+30% movement speed" Foreground="#FFB9C6BC" FontSize="12" Margin="0,8,0,0"/>
+    <TextBlock Text="+50% villager gathering and carry capacity" Foreground="#FFB9C6BC" FontSize="12" Margin="0,3,0,0"/>
     <TextBlock Text="{Binding [cheerStatus]}" Foreground="#FFE4B85A" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0"/>
     ]]..Yule_ShopPurchaseButton("champion","Winter Champion",YULE_OFFERS.champion.cost,false)..[[
     <TextBlock Text="+20% damage, movement speed and armour." Foreground="#FFB9C6BC" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0"/>
