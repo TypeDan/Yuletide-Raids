@@ -92,7 +92,7 @@ function Yule_OnPlay()
     YULE.running = true
     Yule_InitializeWallets(Yule_LivePlayers())
     print("Yuletide initialized")
-    Network_RegisterEvent("Yule_PurchaseNetwork")
+    Network_RegisterEvent("Yule_ReceiveShopOrder")
     Yule_CreateShop()
     YULE.nextVisit = YULE_CONFIG.firstVisit
     Rule_AddInterval(Yule_Tick, 1)

@@ -173,11 +173,11 @@ UI_AddChild=function(a,b,c,data) capturedXaml=data.Xaml end
 UI_SetDataContext=function(name,data) context=data end
 YULE_SHOP_UI.created=false; Yule_CreateShop(); Yule_ShopSelectTab('buffs')
 assert(context.buffsVisible=='Visible' and context.suppliesVisible=='Collapsed' and context.raidsVisible=='Collapsed')
-assert(context.enabled.cheer and not context.enabled.pikes4)
+assert(context.canBuy_cheer and not context.canBuy_pikes4)
 assert(context.cheerStatus=='Active: 30s. Buy again to refresh.')
 now=now+12.2; Yule_RefreshShop(); assert(context.cheerStatus=='Active: 18s. Buy again to refresh.')
 Yule_RefreshShop(); assert(context.cheerStatus=='Active: 18s. Buy again to refresh.') -- pause
-localPlayer=22; Yule_RefreshShop(); assert(not context.enabled.cheer)
+localPlayer=22; Yule_RefreshShop(); assert(not context.canBuy_cheer)
 assert(context.cheerStatus=='30 seconds for your villagers and trade carts.')
 localPlayer=11
 Yule_ShopSelectTab('supplies'); assert(context.buffsVisible=='Collapsed')
@@ -191,11 +191,20 @@ assert(effective(11,101,'resource_entity_harvest_rate_gold',2)==2)
 reset(); YULE.cheerBlueprints={}
 assert(not Yule_PurchaseNetwork(11,'cheer:0') and YULE.wallets[5]==3)
 ''')
+lua.execute("""
+local observed
+Yule_ShopBuy=function(key) observed=key end
+for key in pairs(YULE_OFFERS) do
+    observed=nil
+    _G[context["buy_"..key]]()
+    assert(observed==key)
+end
+""")
 xaml=ET.fromstring(lua.globals().capturedXaml)
 ns='{http://schemas.microsoft.com/winfx/2006/xaml/presentation}'
 buttons=xaml.findall('.//'+ns+'Button')
 assert len([b for b in buttons if b.get('CommandParameter')=='buffs'])==1
-cheer=[b for b in buttons if b.get('CommandParameter')=='cheer']
+cheer=[b for b in buttons if b.get('Command')=='{Binding [buy_cheer]}']
 assert len(cheer)==1 and cheer[0].get('Content')=='Festive Cheer'
 assert xaml.find('.//'+ns+'UniformGrid').get('Columns')=='3'
 print('PASS: 30-second timed villager and trade-cart buff, correct 1.3/1.5 effects, one-token personal purchase in all ages, refresh without stacking, expiry/refund/defeat cleanup and Buffs-tab countdown.')

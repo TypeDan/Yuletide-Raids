@@ -9,6 +9,7 @@ lua.execute((Path(__file__).resolve().parents[1]/'assets/scar/christmas/yuletide
 lua.execute('''
 OT_Player=1; OT_Neutral=2; RT_Gold=1; R_ALLY=2
 players={{id=1},{id=2},{id=3,isEliminated=true}}
+Game_GetLocalPlayer=function() return players[1].id end
 World_GetPlayerCount=function() return #players end
 World_GetPlayerAt=function(i) return players[i].id end
 Player_GetSlotIndex=function(p) return p end

@@ -47,6 +47,14 @@ function Yule_TargetName(target, players)
     return name
 end
 
+function Yule_ReceiveShopOrder(player, message)
+    local applied = Yule_PurchaseNetwork(player,message)
+    if player == Game_GetLocalPlayer() then
+        YULE_SHOP_UI.purchaseStatus = applied and "Purchase complete." or "Purchase declined."
+        Yule_RefreshShop()
+    end
+end
+
 function Yule_PurchaseNetwork(sender, message)
     if not YULE.running or type(message) ~= "string" or #message > 48 then return false end
     local key, targetIndex = string.match(message, "^([%a%d]+):(%d+)$")
@@ -124,7 +132,9 @@ function Yule_ShopBuy(key)
     local target=YULE_SHOP_UI.targetIndex
     if key=="champion" then target=Yule_SelectedChampionTarget(Game_GetLocalPlayer()) end
     if target==nil then return end
-    Network_CallEvent("Yule_PurchaseNetwork",key .. ":" .. tostring(target))
+    YULE_SHOP_UI.purchaseStatus="Purchase requested."
+    Yule_RefreshShop()
+    Network_CallEvent("Yule_ReceiveShopOrder", muid.."|"..key..":"..target)
 end
 function Yule_ShopSelectTab(value)
     if value=="supplies" or value=="raids" or value=="buffs" then YULE_SHOP_UI.tab=value; Yule_RefreshShop() end
@@ -149,9 +159,9 @@ function Yule_RefreshShop()
     end
     if not targetValid then YULE_SHOP_UI.targetIndex=0 end
     local cheerSeconds=Yule_CheerSecondsRemaining(player)
-    local data={toggle=YULE_SHOP_UI.toggle,buy=YULE_SHOP_UI.buy,target=YULE_SHOP_UI.target,selectTab=YULE_SHOP_UI.selectTab,
+    local data={toggle=YULE_SHOP_UI.toggle,target=YULE_SHOP_UI.target,selectTab=YULE_SHOP_UI.selectTab,
         visibility=YULE_SHOP_UI.open and "Visible" or "Collapsed",
-        wallet="Golden presents: "..balance,
+        wallet="Golden presents: "..balance, purchaseStatus=YULE_SHOP_UI.purchaseStatus or "",
         suppliesVisible=YULE_SHOP_UI.tab=="supplies" and "Visible" or "Collapsed",
         raidsVisible=YULE_SHOP_UI.tab=="raids" and "Visible" or "Collapsed",
         buffsVisible=YULE_SHOP_UI.tab=="buffs" and "Visible" or "Collapsed",
@@ -166,7 +176,7 @@ function Yule_RefreshShop()
         targetLabel=targetName and "Enemy: "..targetName or "Choose enemy",
         raidStatus=YULE_RAIDS_VERIFIED and "Send a wave to the selected enemy." or "Raid purchases are unavailable in this build.",
         villagerStatus=(buyer and Yule_CanReceiveVillagers(buyer,Yule_VillagerCount(player))) and "Delivered to your town centre." or "Needs a town centre and free population.",
-        enabled={},labels={},pages={}}
+        labels={},pages={}}
     for key,offer in pairs(YULE_OFFERS) do
         local enabled=balance>=offer.cost and age>=offer.age and buyer~=nil
         if offer.tier then enabled=enabled and age==offer.tier end
@@ -176,7 +186,8 @@ function Yule_RefreshShop()
         elseif offer.tier then
             enabled=enabled and YULE_RAIDS_VERIFIED and YULE_SHOP_UI.targetIndex~=0
         end
-        data.enabled[key]=enabled
+        data["buy_"..key]=(YULE_SHOP_UI.purchaseCommands or {})[key]
+        data["canBuy_"..key]=enabled
         if offer.resource then data.labels[key]=string.upper(string.sub(key,1,1))..string.sub(key,2) end
     end
     for i=1,4 do data.pages["age"..i]=i==page and "Visible" or "Collapsed" end
@@ -185,7 +196,7 @@ end
 -- Each purchase displays its numeric cost beneath the shared Cost heading.
 function Yule_ShopPurchaseButton(key,label,cost,bound)
     local text=bound and ('{Binding ['..label..']}') or label
-    return '<Grid Margin="0,4,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions><Button Content="'..text..'" Command="{Binding [buy]}" CommandParameter="'..key..'" IsEnabled="{Binding [enabled]['..key..']}" Style="{StaticResource YuleCompactButton}"/><TextBlock Grid.Column="1" Text="'..cost..'" Foreground="#FFE4B85A" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>'
+    return '<Grid Margin="0,4,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions><Button Content="'..text..'" Command="{Binding [buy_'..key..']}" IsEnabled="{Binding [canBuy_'..key..']}" Style="{StaticResource YuleCompactButton}"/><TextBlock Grid.Column="1" Text="'..cost..'" Foreground="#FFE4B85A" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>'
 end
 function Yule_CreateShop()
     if UI_IsReplay() then return end
@@ -216,7 +227,7 @@ function Yule_CreateShop()
     <Border Visibility="{Binding [visibility]}" Background="#F014201C" BorderBrush="#FF77623A" BorderThickness="1" Padding="8">
     <StackPanel>
     <TextBlock Text="{Binding [wallet]}" FontSize="14" Foreground="#FFE4B85A" Margin="0,0,0,6" />
-    <UniformGrid Columns="3"><Button Content="Goods" Command="{Binding [selectTab]}" CommandParameter="supplies" Background="{Binding [goodsTabBackground]}" Margin="0,0,2,0" Style="{StaticResource YuleCompactButton}"/><Button Content="Raids" Command="{Binding [selectTab]}" CommandParameter="raids" Background="{Binding [raidsTabBackground]}" Margin="1,0,1,0" Style="{StaticResource YuleCompactButton}"/><Button Content="Buffs" Command="{Binding [selectTab]}" CommandParameter="buffs" Background="{Binding [buffsTabBackground]}" Margin="2,0,0,0" Style="{StaticResource YuleCompactButton}"/></UniformGrid>
+    <TextBlock Text="{Binding [purchaseStatus]}" Foreground="White" FontSize="12"/><UniformGrid Columns="3"><Button Content="Goods" Command="{Binding [selectTab]}" CommandParameter="supplies" Background="{Binding [goodsTabBackground]}" Margin="0,0,2,0" Style="{StaticResource YuleCompactButton}"/><Button Content="Raids" Command="{Binding [selectTab]}" CommandParameter="raids" Background="{Binding [raidsTabBackground]}" Margin="1,0,1,0" Style="{StaticResource YuleCompactButton}"/><Button Content="Buffs" Command="{Binding [selectTab]}" CommandParameter="buffs" Background="{Binding [buffsTabBackground]}" Margin="2,0,0,0" Style="{StaticResource YuleCompactButton}"/></UniformGrid>
     <TextBlock Text="Cost" Foreground="#FFE4B85A" HorizontalAlignment="Right" Width="24" TextAlignment="Center" FontSize="11" Margin="0,6,0,0"/>
     <ScrollViewer MaxHeight="370" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
     <StackPanel Visibility="{Binding [suppliesVisible]}">
@@ -249,10 +260,16 @@ function Yule_CreateShop()
     <TextBlock Text="{Binding [championStatus]}" Foreground="#FFE4B85A" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"/>
     </StackPanel></StackPanel></ScrollViewer></StackPanel></Border></StackPanel></Grid>]]
     YULE_SHOP_UI.toggle=UI_CreateCommand("Yule_ShopToggle")
-    YULE_SHOP_UI.buy=UI_CreateCommand("Yule_ShopBuy")
+    YULE_SHOP_UI.purchaseCommands={}
+    for key in pairs(YULE_OFFERS) do
+        local offerKey=key
+        local callbackName="Yule_Buy_"..offerKey
+        _G[callbackName]=function() Yule_ShopBuy(offerKey) end
+        YULE_SHOP_UI.purchaseCommands[key]=UI_CreateCommand(callbackName)
+    end
     YULE_SHOP_UI.target=UI_CreateCommand("Yule_ShopNextTarget")
     YULE_SHOP_UI.selectTab=UI_CreateCommand("Yule_ShopSelectTab")
-    UI_AddChild("ScarNotReplay","XamlPresenter","YuleShop",{IsHitTestVisible=true,Xaml=xaml,DataContext=UI_CreateDataContext({visibility="Collapsed",toggle=YULE_SHOP_UI.toggle,buy=YULE_SHOP_UI.buy,target=YULE_SHOP_UI.target,selectTab=YULE_SHOP_UI.selectTab})})
+    UI_AddChild("ScarNotReplay","XamlPresenter","YuleShop",{IsHitTestVisible=true,Xaml=xaml,DataContext=UI_CreateDataContext({visibility="Collapsed",toggle=YULE_SHOP_UI.toggle,target=YULE_SHOP_UI.target,selectTab=YULE_SHOP_UI.selectTab})})
     YULE_SHOP_UI.created=true
     Yule_RefreshShop()
 end

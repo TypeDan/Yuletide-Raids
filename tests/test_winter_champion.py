@@ -83,9 +83,10 @@ Entity_IsPartOfSquad=function(e) return true end
 Entity_GetSquad=function(e) return e end
 Misc_IsSquadSelected=function(s) return s.selected end
 Misc_IsEntitySelected=function(e) return false end
-Network_CallEvent=function(name,payload) sent={name,payload} end
+muid='match'
+Network_CallEvent=function(name,msg) assert(name=='Yule_ReceiveShopOrder' and msg:sub(1,6)=='match|');sent={name,msg:sub(7)} end
 entities[8].selected=true
-Yule_ShopBuy('champion');assert(sent[1]=='Yule_PurchaseNetwork' and sent[2]=='champion:8')
+Yule_ShopBuy('champion');assert(sent[1]=='Yule_ReceiveShopOrder' and sent[2]=='champion:8')
 assert(#YULE.champions==0) -- UI only emits a request
 assert(Yule_PurchaseNetwork(11,sent[2]))
 sent=nil;Yule_ShopBuy('champion');assert(sent==nil) -- already blessed

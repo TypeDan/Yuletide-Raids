@@ -30,7 +30,8 @@ Player_GetCurrentAge=function() return 1 end
 Game_GetLocalPlayer=function() return 11 end
 Yule_CanReceiveVillagers=function() return true end
 UI_SetDataContext=function(name,data) context=data end
-Network_CallEvent=function(name,message) networkMessage=message end
+muid='match'
+Network_CallEvent=function(name,msg) assert(name=='Yule_ReceiveShopOrder' and msg:sub(1,6)=='match|');networkMessage=msg:sub(7) end
 Yule_Notify=function() end
 paid={}; deposits={}; deployed={}
 Player_GetResource=function() return 1000 end
@@ -125,6 +126,7 @@ Player_GetCurrentAge=function() return 1 end
 
 -- UI, request payload, receiver and wallet must all agree on the lobby slot.
 YULE={running=true,time=0,nextVisit=999,wallets={[5]=20},raids={},presents={}}
+
 YULE_SHOP_UI.created=true
 Yule_ShopNextTarget()
 assert(YULE_SHOP_UI.targetIndex==2 and context.targetLabel=='Enemy: Alex & Bea <Raid>')
@@ -144,7 +146,7 @@ assert(YULE.wallets[5]==18)
 Yule_ShopNextTarget(); assert(YULE_SHOP_UI.targetIndex==2)
 players[3].isEliminated=true
 Yule_RefreshShop(); assert(YULE_SHOP_UI.targetIndex==0)
-assert(context.targetLabel=='Choose enemy' and not context.enabled.pikes1)
+assert(context.targetLabel=='Choose enemy' and not context.canBuy_pikes1)
 Yule_ShopNextTarget(); assert(YULE_SHOP_UI.targetIndex==8)
 assert(not Yule_PurchaseNetwork(11,'pikes1:2'))
 players[3].isEliminated=false
