@@ -34,11 +34,12 @@ Modifier_Create=function(scope,name,usage,exclusive,value,target)
     if usage==MUT_Addition then
         assert(value==1 and (name=='armor_scalar_for_melee_damage' or name=='armor_scalar_for_ranged_damage'))
     else assert(usage==MUT_Multiplication and value==1.2) end
-    if scope==MAT_Weapon then assert(name=='damage_weapon_modifier' and (target=='hardpoint_01' or target=='hardpoint_02'))
+    if scope==MAT_Weapon then assert(name=='damage_weapon_modifier' and type(target)=='table' and entities[target.id]==target)
     else assert(scope==MAT_Entity and target==nil) end
     return {name=name,target=target,value=value,scope=scope}
 end
 Modifier_ApplyToEntity=function(mod,e,duration)
+    if mod.scope==MAT_Weapon then assert(mod.target==e) end
     assert(duration==0); if fail and mod.name=='armor_scalar_for_ranged_damage' then return nil end
     nextID=nextID+1;mod.entity=e.id;active[nextID]=mod;return {nextID}
 end
@@ -53,7 +54,7 @@ for _,target in ipairs({0,11,12,13,14,999}) do
 end
 for i=1,5 do assert(Yule_PurchaseNetwork(11,'champion:'..i)) end
 assert(YULE.wallets[2]==15 and Yule_ChampionCount(11)==5)
-local count=0;for _,mod in pairs(active) do count=count+1 end;assert(count==40)
+local count=0;for _,mod in pairs(active) do count=count+1 end;assert(count==35)
 assert(not Yule_PurchaseNetwork(11,'champion:6')) -- cap
 assert(not Yule_PurchaseNetwork(11,'champion:1')) -- no stacking
 assert(not Yule_PurchaseNetwork(22,'champion:1')) -- cannot target enemy

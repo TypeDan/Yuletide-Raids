@@ -1,7 +1,7 @@
 ID,Pipeline,PipelineStage,Notes,TranslationNotes,Tags,Text
 1,,,,Mod Title,,Yuletide Raids
-2,,,,Mod Page Description,,"Version 2026.12.03.6. Father Christmas drops presents across the map. Collect golden presents to buy resources, recruit villagers, send elf raids or buff your units. Everyone starts with zero unless the host changes the lobby settings. Select Yuletide Raids as both Game Mode and Tuning Pack. Based on Advanced Game Settings. Source and credits: https://github.com/TypeDan/Yuletide-Raids"
-3,,,,Mod Gamemode Description,,"Version 2026.12.03.6. Select Yuletide Raids as both Game Mode and Tuning Pack. By default everyone starts with zero golden presents. Santa first arrives after one minute, then every five minutes, dropping 8–12 presents per visit."
+2,,,,Mod Page Description,,"Version 2026.12.04.1. Father Christmas drops presents across the map. Collect golden presents to buy resources, recruit villagers, send elf raids or buff your units. Everyone starts with zero unless the host changes the lobby settings. Select Yuletide Raids as both Game Mode and Tuning Pack. Based on Advanced Game Settings. Source and credits: https://github.com/TypeDan/Yuletide-Raids"
+3,,,,Mod Gamemode Description,,"Version 2026.12.04.1. Select Yuletide Raids as both Game Mode and Tuning Pack. By default everyone starts with zero golden presents. Santa first arrives after one minute, then every five minutes, dropping 8–12 presents per visit."
 4,,,,Option Header,,Win Conditions
 5,,,,Annihilation Option,,Annihilation
 6,,,,Annihilation Option,,"Destroy all enemies. This option is required, unless you wish for player to be never eliminated even if he loses everything."

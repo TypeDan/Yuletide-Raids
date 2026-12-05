@@ -44,6 +44,15 @@ function Diplomacy_ToggleDiplomacyUI()
 	if (UI_IsXboxUI() and _diplomacy.data_context.is_ui_visible) or not UI_IsXboxUI() then
 		_diplomacy.data_context.is_ui_expanded = not _diplomacy.data_context.is_ui_expanded	
 		if(_diplomacy.data_context.is_ui_expanded) then
+			local player = Core_GetPlayersTableEntry(Game_GetLocalPlayer())
+			if player and not _diplomacy.tribute.is_market_built then
+				local buildings = Player_GetEntities(player.id)
+				EGroup_ForEach(buildings, function(group, index, market)
+					if Entity_IsOfType(market, _diplomacy.entity_type.market) and Entity_IsAlive(market) and not Entity_IsUnderConstruction(market) then
+						_diplomacy.tribute.is_market_built = true
+					end
+				end)
+			end
 			UI_AddEventHandler("Scar", "HUDPageBase.Cancel", "Diplomacy_HideDiplomacyUI")
 			Rule_AddGlobalEvent(Diplomacy_OnPlayerAddResource, GE_PlayerAddResource)
 			Rule_AddGlobalEvent(Diplomacy_OnPlayerTeamChanged, GE_PlayerTeamIdUpdated)

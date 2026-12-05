@@ -122,7 +122,7 @@ function Diplomacy_SendTribute()
 		Rule_AddOneShot(Rule_Diplomacy_UpdateUI, 0)
 
 		Diplomacy_ClearTribute()
-		Network_CallEvent("Diplomacy_SendTributeNtw", tribute_data)		
+		Network_CallEvent("Diplomacy_SendTributeNtw", muid .. "|" .. tribute_data)		
 	end
 end
 

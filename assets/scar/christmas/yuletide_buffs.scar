@@ -171,10 +171,8 @@ function Yule_BlessUnit(player,id)
         apply(MAT_Entity,"armor_scalar_for_melee_damage",nil,MUT_Addition,1)
         apply(MAT_Entity,"armor_scalar_for_ranged_damage",nil,MUT_Addition,1)
         apply(MAT_Entity,"armor_scalar_for_fire_damage",nil)
-        -- Include alternate melee, ranged and torch weapons, not just hardpoint 1.
-        for hardpoint=1,Entity_GetWeaponHardpointCount(entity) do
-            apply(MAT_Weapon,"damage_weapon_modifier",string.format("hardpoint_%02d",hardpoint))
-        end
+        -- Use the entity-wide weapon bonus used by the game's Rogue events.
+        apply(MAT_Weapon,"damage_weapon_modifier",entity)
     end)
     if not ok then Modifier_Remove(modifiers); return false end
     YULE.champions=YULE.champions or {}
